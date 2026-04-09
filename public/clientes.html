@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Clientes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/tabla.css">
+</head>
+<body class="clientes-bg">
+    <div class="container py-5">
+        <div class="app-wrapper mx-auto shadow-sm rounded-4 p-4 p-md-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mb-4">
+                <h1 class="h3 mb-0">Lista de Clientes</h1>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a href="index.html" class="btn btn-secondary">Nuevo Cliente</a>
+                    <a href="dashboard.html" class="btn btn-outline-secondary" title="Ir al Dashboard"><i class="bi bi-speedometer2"></i></a>
+                    <button onclick="ordenarClientes('ciudad')" class="btn btn-outline-primary">Ordenar Ciudad</button>
+                    <button onclick="ordenarClientes('comuna')" class="btn btn-outline-primary">Ordenar Comuna</button>
+                    <button onclick="mostrarTodo()" class="btn btn-info">Mostrar Todo</button>
+                    <button onclick="cargarClientes()" class="btn btn-primary">Actualizar</button>
+                    <button onclick="exportarCSV()" class="btn btn-success">Exportar CSV</button>
+                </div>
+            </div>
+
+            <div id="resultado" class="alert alert-warning d-none" role="alert"></div>
+
+            <div class="mb-3">
+                <input type="text" id="busquedaClientes" class="form-control" placeholder="Buscar por nombre, RUT, ciudad o comuna..." oninput="filtrarClientes()">
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="fechaDesde" class="form-label">Fecha desde:</label>
+                    <input type="date" id="fechaDesde" class="form-control" onchange="filtrarClientes()">
+                </div>
+                <div class="col-md-6">
+                    <label for="fechaHasta" class="form-label">Fecha hasta:</label>
+                    <input type="date" id="fechaHasta" class="form-control" onchange="filtrarClientes()">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="tablaClientes" class="table table-sm table-striped table-hover align-middle mb-0">
+                    <thead class="table-primary">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">RUT</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Ciudad</th>
+                            <th scope="col">Comuna</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Fecha de registro</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los datos se cargan dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="paginacion" class="d-flex justify-content-center mt-3"></div>
+        </div>
+    </div>
+
+    <!-- Modal para editar cliente -->
+    <div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="modalEditarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEditarLabel">Editar Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="formEditar" class="needs-validation" novalidate>
+                    <div class="modal-body">
+                        <input type="hidden" id="editarId">
+                        <div id="editorMessage" class="alert d-none" role="alert"></div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label for="editarRut" class="form-label">RUT:</label>
+                                <input type="text" id="editarRut" class="form-control" required>
+                                <div class="invalid-feedback">Ingresa un RUT válido.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="editarNombre" class="form-label">Nombre:</label>
+                                <input type="text" id="editarNombre" class="form-control" required>
+                                <div class="invalid-feedback">Ingresa el nombre.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="editarCiudad" class="form-label">Ciudad:</label>
+                                <input type="text" id="editarCiudad" class="form-control" required>
+                                <div class="invalid-feedback">Ingresa la ciudad.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="editarComuna" class="form-label">Comuna:</label>
+                                <input type="text" id="editarComuna" class="form-control" required>
+                                <div class="invalid-feedback">Ingresa la comuna.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="editarFono" class="form-label">Fono:</label>
+                                <input type="tel" id="editarFono" class="form-control" required>
+                                <div class="invalid-feedback">Ingresa el teléfono.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer d-flex flex-column flex-sm-row gap-2 justify-content-end">
+                        <button type="button" class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary flex-fill" id="guardarCambiosBtn">
+                            <span id="guardarCambiosText">Guardar Cambios</span>
+                            <span id="guardarCambiosSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/ver-clientes.js"></script>
+</body>
+</html>
