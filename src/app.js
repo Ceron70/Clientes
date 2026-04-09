@@ -49,17 +49,11 @@ app.use((err, req, res, next) => {
     });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log('==========================================');
-    console.log(`  Servidor corriendo en:`);
-    console.log(`  http://localhost:${PORT}`);
-    console.log(`  `);
-    console.log(`  Formulario:  http://localhost:${PORT}/`);
-    console.log(`  Clientes:    http://localhost:${PORT}/clientes`);
-    console.log(`  Dashboard:   http://localhost:${PORT}/dashboard`);
-    console.log(`  API:         http://localhost:${PORT}/api/clientes`);
+    console.log(`  Servidor iniciado correctamente`);
+    console.log(`  Puerto: ${PORT}`);
     console.log('==========================================');
-    console.log(`Base de datos: data/bclientes.db`);
 }).on('error', (err) => {
     console.error('Error al iniciar el servidor:', err);
     if (err.code === 'EADDRINUSE') {
